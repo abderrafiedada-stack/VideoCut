@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+out/
+.env
+.claude/
+.codegraph/
+*.pid
+*.log
+resources/bin/
+vendor/
+src/main/index.js.*

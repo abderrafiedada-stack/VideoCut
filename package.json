@@ -1,0 +1,54 @@
+{
+  "name": "videocut",
+  "productName": "VideoCut",
+  "version": "1.0.0",
+  "description": "Download precise clips from online videos (YouTube, X, Instagram, Dailymotion...) as video or audio.",
+  "author": "Your Name",
+  "license": "GPL-3.0",
+  "private": true,
+  "main": "src/main/index.js",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:dir": "electron-builder --dir",
+    "postinstall": "node scripts/download-binaries.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.0"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.videocut.app",
+    "productName": "VideoCut",
+    "copyright": "Copyright © 2025 abderrafie dada",
+    "files": [
+      "src/**/*",
+      "resources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin",
+        "filter": "**/*"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "abderrafiedada-stack",
+      "repo": "VideoCut"
+    }
+  }
+}

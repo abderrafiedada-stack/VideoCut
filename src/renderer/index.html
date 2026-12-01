@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: media:; media-src media:; frame-src https://www.youtube-nocookie.com; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoCut</title>
+<link rel="stylesheet" href="style.css">
+<script src="renderer.js" defer></script>
+</head>
+<body>
+<div class="modal" id="terms" hidden role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-box">
+    <h2 id="termsTitle">VideoCut Terms of Use</h2>
+    <div class="terms-text" tabindex="0">
+      <p>Please read these terms before using VideoCut. By clicking "I Accept", you confirm you have read and accepted them.</p>
+
+      <h3>1. What VideoCut Is</h3>
+      <p>VideoCut is a free, open-source tool that lets you save all or part of videos and audio published online to your computer. It simply automates existing tools (yt-dlp and FFmpeg); it does not host, provide, or offer any content.</p>
+
+      <h3>2. Your Responsibility</h3>
+      <p>You are <b>solely responsible</b> for your use of VideoCut and the content you download. In particular, you agree to:</p>
+      <ul>
+        <li>only download content you have the right to download: your own content, public domain content, or content for which you have the author's permission;</li>
+        <li>respect copyright, neighboring rights, and image rights, as well as the laws of your country;</li>
+        <li>respect the terms of use of the sites from which the content originates;</li>
+        <li>not redistribute, publish, or commercially exploit content without the rights holders' consent.</li>
+      </ul>
+
+      <h3>3. No Liability of the Author</h3>
+      <p>The author of VideoCut <b>is not responsible</b> for how the software is used, the content downloaded with it, or the consequences of downloading or using it. The author does not control or approve content accessible via supported sites.</p>
+
+      <h3>4. No Warranty</h3>
+      <p>VideoCut is provided "as is", <b>without any warranty</b> of fitness, accuracy, or suitability for a particular purpose, in accordance with its license (GNU GPL v3). A site may change its operation or block downloads at any time.</p>
+
+      <h3>5. Your Data</h3>
+      <p>VideoCut collects no personal data and sends nothing to its author. It has no server. Your settings and any site connections stay only on your computer.</p>
+
+      <h3>6. Third-Party Sites</h3>
+      <p>VideoCut is not affiliated with any of the sites it supports. Their names are mentioned only to indicate compatibility.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="termsCheck"> I have read the terms and I accept them</label>
+    <div class="row between mt">
+      <button type="button" id="termsRefuse">Refuse and quit</button>
+      <button type="button" id="termsAccept" class="primary" disabled>I accept</button>
+      <button type="button" id="termsClose" class="primary" hidden>Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="keysModal" hidden role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <div class="modal-box keys-box">
+    <div class="row between">
+      <h2 id="keysTitle">⌨️ Keyboard Shortcuts</h2>
+      <button type="button" id="keysClose" class="small">Close</button>
+    </div>
+    <table class="keys-table">
+      <tbody>
+        <tr><th colspan="2">Playback</th></tr>
+        <tr><td><kbd>Space</kbd></td><td>Play or pause video</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Rewind or forward 1 second</td></tr>
+        <tr><td><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></td><td>Rewind or forward 0.1s for precise adjustment</td></tr>
+        <tr><th colspan="2">Trimming</th></tr>
+        <tr><td><kbd>I</kbd></td><td>Set <b>start</b> of clip at current video position</td></tr>
+        <tr><td><kbd>O</kbd></td><td>Set <b>end</b> of clip at current video position</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Play the selected clip from start to end</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Add clip to list for multi-clip download</td></tr>
+        <tr><td><kbd>X</kbd></td><td>Remove selected passage and keep the rest</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Save displayed frame as PNG</td></tr>
+        <tr><th colspan="2">General</th></tr>
+        <tr><td><kbd>Enter</kbd></td><td>In URL field: load video</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close this window</td></tr>
+      </tbody>
+    </table>
+    <p class="note mt">💡 Shortcuts don't work while typing in a field (URL, time...), or after clicking in the YouTube player: click elsewhere in the window to reactivate.</p>
+  </div>
+</div>
+
+<div class="modal" id="notesModal" hidden role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+  <div class="modal-box notes-box">
+    <div class="row between">
+      <h2 id="notesTitle">What's New?</h2>
+      <button type="button" id="notesClose" class="small">Close</button>
+    </div>
+    <div class="notes-text" id="notesText"></div>
+    <div class="row between mt">
+      <span class="note small">You can update now or later.</span>
+      <button type="button" id="notesUpdate" class="primary">Update</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <header>
+    <img src="icon.png" alt="" width="40" height="40">
+    <div>
+      <h1>VideoCut</h1>
+      <p class="sub">Paste a link, keep only the part you want.</p>
+    </div>
+  </header>
+
+  <div class="update-banner" id="updBanner" hidden>
+    <span id="updText"></span>
+    <span class="row">
+      <button type="button" id="updNotesBtn" class="small" hidden>What's new?</button>
+      <button type="button" id="updBtn" class="primary small"></button>
+    </span>
+  </div>
+
+  <section class="card">
+    <form id="urlForm" class="row">
+      <input id="url" type="text" placeholder="Paste or drag a video link (https://...)" autocomplete="off" spellcheck="false" autofocus>
+      <button class="primary" id="loadBtn" type="submit">Load</button>
+    </form>
+    <div id="clipSuggest" class="clip-suggest" hidden>
+      <span>📋 Copied link: <span id="clipText"></span></span>
+      <span class="row">
+        <button type="button" id="clipUse" class="small primary">Load</button>
+        <button type="button" id="clipDismiss" class="small" title="Dismiss">✕</button>
+      </span>
+    </div>
+    <div id="loadErr" class="err" hidden></div>
+    <button type="button" id="loginHere" class="small login-here" hidden>🔑 Sign in to this site</button>
+  </section>
+
+  <section class="card" id="loginPanel" hidden>
+    <div class="row between">
+      <h2>Site Connections</h2>
+      <button type="button" id="loginClose" class="small">Close</button>
+    </div>
+    <p class="note">For videos reserved for signed-in users (private accounts, Vimeo, members-only content...). You sign in in an app window, separate from your browser. Your connection is only used if a site requires it.</p>
+
+    <div class="safe">
+      <b>🔒 Your data stays with you</b>
+      <ul>
+        <li>The app has <b>no server</b>: nothing is sent or stored anywhere but your PC.</li>
+        <li>Your connections are stored <b>only on this PC</b>, encrypted by Windows.</li>
+        <li>Your <b>passwords</b> are typed directly on the site's official page; the app doesn't save them.</li>
+        <li>The app only communicates with the video site, and with GitHub for updates (plus SponsorBlock if you enable "Remove sponsor segments", without telling it which video you're watching).</li>
+        <li>No analytics, no ads, no tracking.</li>
+      </ul>
+    </div>
+
+    <h2 class="mt">Sign in to</h2>
+    <div class="row" id="loginPresets">
+      <button type="button" data-site="instagram">Instagram</button>
+      <button type="button" data-site="x">X (Twitter)</button>
+      <button type="button" data-site="tiktok">TikTok</button>
+      <button type="button" data-site="vimeo">Vimeo</button>
+      <button type="button" data-site="facebook">Facebook</button>
+      <button type="button" data-site="reddit">Reddit</button>
+      <button type="button" data-site="youtube">YouTube</button>
+    </div>
+    <form id="loginOther" class="row mt">
+      <input id="loginUrl" type="text" placeholder="Other site: https://..." autocomplete="off" spellcheck="false">
+      <button type="submit">Open</button>
+    </form>
+
+    <h2 class="mt">Connected to</h2>
+    <ul id="loginList" class="login-list"></ul>
+    <button type="button" id="loginForgetAll" class="small">Disconnect all</button>
+  </section>
+
+  <div id="editor" hidden>
+    <section class="card">
+      <div class="player-wrap">
+        <div class="player" id="player"></div>
+        <div class="crop-layer" id="cropLayer" hidden>
+          <div class="crop-shade" id="shadeA"></div><div class="crop-shade" id="shadeB"></div>
+          <div class="crop-frame" id="cropFrame">
+            <div class="crop-grip" id="cropGrip" title="Drag to choose the kept area"></div>
+            <span id="cropLabel">9:16</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><b id="title"></b><span id="channel"></span>
+        <span class="meta-links">
+          <a href="#" id="thumbLink" hidden title="Save video cover image">🖼 Thumbnail</a>
+          <a href="#" id="playlistLink" hidden title="Add all playlist videos to queue">📃 Entire playlist</a>
+        </span>
+      </div>
+      <div class="snap-msg" id="snapMsg" hidden></div>
+    </section>
+
+    <section class="card" id="noCut" hidden>
+      <p class="note">This site doesn't provide video duration: the whole video will be downloaded.</p>
+    </section>
+
+    <section class="card" id="cutCard">
+      <div class="row between card-head">
+        <h2>Segment</h2>
+        <select id="chapterSel" class="chapter-sel" aria-label="Chapters" hidden></select>
+        <span class="zoom-ctl">
+          <button type="button" id="zoomOut" class="icon-btn" title="Zoom out">−</button>
+          <span id="zoomLabel">×1</span>
+          <button type="button" id="zoomIn" class="icon-btn" title="Zoom in on selected segment">+</button>
+        </span>
+      </div>
+      <div class="timeline">
+        <div class="track"></div>
+        <div class="range" id="range"></div>
+        <div class="head" id="head"></div>
+        <input type="range" id="startR" min="0" step="0.1" aria-label="Start">
+        <input type="range" id="endR" min="0" step="0.1" aria-label="End">
+      </div>
+      <div class="trim-timeline" id="trimTimeline">
+        <div class="bar">
+          <div class="highlight" id="trimHighlight"></div>
+        </div>
+        <div class="handle left" id="handleLeft" title="Drag to adjust start" draggable="false"></div>
+        <div class="handle right" id="handleRight" title="Drag to adjust end" draggable="false"></div>
+        <div class="label left" id="labelLeft">0:00</div>
+        <div class="label right" id="labelRight"></div>
+      </div>
+      <div class="ticks"><span id="viewStartLabel">0:00</span><span id="durLabel"></span></div>
+      <div class="frames" id="frames" hidden>
+        <figure><div class="frame-box"><img id="frameStart" alt=""></div><figcaption>Start · <span id="frameStartT"></span></figcaption></figure>
+        <figure><div class="frame-box"><img id="frameEnd" alt=""></div><figcaption>End · <span id="frameEndT"></span></figcaption></figure>
+      </div>
+
+      <div class="times">
+        <div class="time">
+          <label for="startT">Start</label>
+          <div class="row">
+            <input id="startT" type="text" spellcheck="false">
+            <button type="button" id="setStart" class="icon-btn" title="Use current video position (I key)">⤓</button>
+          </div>
+        </div>
+        <div class="time">
+          <label for="endT">End</label>
+          <div class="row">
+            <input id="endT" type="text" spellcheck="false">
+            <button type="button" id="setEnd" class="icon-btn" title="Use current video position (O key)">⤓</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="clipinfo">
+        <span class="len">Duration <b id="clipLen"></b></span>
+        <div class="row tools">
+          <button type="button" id="preview" title="Play segment (P key)">▶ Play</button>
+          <button type="button" id="addSeg" title="Add this segment to list for multi-segment download (A key)">＋ List</button>
+          <button type="button" id="reset" class="icon-btn" title="Keep entire video">↺</button>
+          <button type="button" id="removeSeg" class="icon-btn" title="Remove this segment: keep the rest of the video, joined (X key)">✂</button>
+          <button type="button" id="snapBtn" class="icon-btn" title="Save displayed frame as PNG (S key)">📷</button>
+          <button type="button" id="keysBtn" class="icon-btn" title="Keyboard shortcuts (?)">⌨</button>
+        </div>
+      </div>
+      <div id="segBox" hidden>
+        <h2 class="mt">Segments to download (<span id="segCount"></span>)</h2>
+        <ol id="segList" class="seg-list"></ol>
+        <div class="row">
+          <label class="radio"><input type="radio" name="merge" value="0" checked> Separate files</label>
+          <label class="radio"><input type="radio" name="merge" value="1"> Single file (segments joined)</label>
+          <button type="button" id="segClear" class="small">Clear list</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="video" class="on">🎬 Video</button>
+          <button type="button" data-mode="audio">🎵 Audio</button>
+        </div>
+        <select id="vFormat" aria-label="Video format">
+          <option value="mp4" selected>MP4</option>
+          <option value="mkv">MKV</option>
+          <option value="webm">WEBM</option>
+          <option value="mov">MOV</option>
+          <option value="avi">AVI</option>
+          <option value="gif">GIF</option>
+        </select>
+        <select id="aFormat" aria-label="Audio format" hidden>
+          <option value="mp3" selected>MP3</option>
+          <option value="wav">WAV</option>
+          <option value="flac">FLAC</option>
+          <option value="m4a">M4A (AAC)</option>
+          <option value="ogg">OGG</option>
+          <option value="opus">OPUS</option>
+        </select>
+        <select id="quality" aria-label="Video quality">
+          <option value="auto" selected>Best</option>
+          <option value="2160">2160p</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+        <select id="aQuality" aria-label="Audio quality" hidden>
+          <option value="0" selected>Best quality</option>
+          <option value="320">320 kbit/s</option>
+          <option value="256">256 kbit/s</option>
+          <option value="192">192 kbit/s</option>
+          <option value="128">128 kbit/s (smaller)</option>
+        </select>
+        <select id="presetSel" class="preset-sel" aria-label="Presets" title="Saved presets: apply a saved combination"></select>
+      </div>
+      <div class="preset-box" id="presetBox" hidden>
+        <div class="row">
+          <input type="text" id="presetName" maxlength="30" spellcheck="false" placeholder="Preset name (e.g. TikTok, Podcast...)">
+          <button type="button" id="presetSave" class="small primary">Save current settings</button>
+          <button type="button" id="presetClose" class="small">Close</button>
+        </div>
+        <p class="note small">A preset saves format, quality, and all options (crop, speed, effects, text, logo...).</p>
+        <ul class="preset-list" id="presetList"></ul>
+      </div>
+      <p class="note small mt" id="gifNote" hidden>GIF: no audio, 480px max, 12fps. Best under 15 seconds.</p>
+
+      <details class="options" id="optBox">
+        <summary>Options <span class="opt-summary" id="optSummary"></span></summary>
+        <div class="opt-list">
+          <div class="opt" id="cropRow">
+            <span class="opt-label">Crop</span>
+            <div class="seg" id="cropSeg">
+              <button type="button" data-crop="" class="on">Original</button>
+              <button type="button" data-crop="9:16" title="Reels, TikTok, Shorts">Vertical 9:16</button>
+              <button type="button" data-crop="1:1">Square 1:1</button>
+              <button type="button" data-crop="4:5" title="Instagram posts">4:5</button>
+            </div>
+          </div>
+          <div class="opt" id="fillRow" hidden>
+            <span class="opt-label"></span>
+            <div class="seg" id="fillSeg">
+              <button type="button" data-fill="crop" class="on" title="Crop part of the image">Crop</button>
+              <button type="button" data-fill="blur" title="Keep entire image on blurred background">Blur background</button>
+            </div>
+          </div>
+          <p class="note small" id="cropNote" hidden>Drag the purple frame on the preview to choose the kept area.</p>
+          <div class="opt">
+            <span class="opt-label">Speed</span>
+            <select id="speed" aria-label="Speed">
+              <option value="0.5">×0.5 (slow)</option>
+              <option value="0.75">×0.75</option>
+              <option value="1" selected>×1 (normal)</option>
+              <option value="1.25">×1.25</option>
+              <option value="1.5">×1.5</option>
+              <option value="2">×2 (fast)</option>
+            </select>
+          </div>
+          <div class="opt" id="sizeRow">
+            <span class="opt-label">Max size</span>
+            <div class="row" style="gap: 0.4rem; align-items: center;">
+              <label class="check-inline" style="margin-right: 0.5rem;"><input type="checkbox" id="sizeEnabled"> Enable</label>
+              <input type="number" id="sizeMB" min="1" max="10000" step="1" placeholder="MB" style="width: 80px;" title="Target file size in MB" disabled>
+            </div>
+          </div>
+          <div class="opt" id="soundRow">
+            <span class="opt-label">Audio</span>
+            <label class="check-inline" id="muteRow"><input type="checkbox" id="mute"> Remove audio</label>
+            <label class="check-inline" id="normRow" title="Normalize volume to social media levels"><input type="checkbox" id="norm"> Normalize volume</label>
+          </div>
+          <div class="opt" id="cutRow">
+            <span class="opt-label">Remove</span>
+            <label class="check-inline" id="silenceRow" title="Automatically remove silences longer than 0.7s (podcasts, tutorials, interviews...)"><input type="checkbox" id="cutSilence"> Silences</label>
+            <label class="check-inline" id="sponsorRow" title="Remove sponsor segments, self-promo, and 'subscribe' calls from SponsorBlock (YouTube)"><input type="checkbox" id="sponsor"> Sponsor segments</label>
+          </div>
+          <div class="opt">
+            <span class="opt-label">Effects</span>
+            <label class="check-inline" title="Fade to black and silence at start and end"><input type="checkbox" id="fade"> Fade</label>
+            <label class="check-inline" id="boomRow" title="Segment plays forward then backward (30s max)"><input type="checkbox" id="boomerang"> Boomerang</label>
+          </div>
+          <div class="opt" id="textRow">
+            <span class="opt-label">Text</span>
+            <input type="text" id="overlayText" maxlength="80" spellcheck="false" placeholder="Text displayed on video">
+            <select id="textPos" aria-label="Text position">
+              <option value="top" selected>Top</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+          <div class="opt" id="logoRow">
+            <span class="opt-label">Logo</span>
+            <select id="logoPos" aria-label="Logo position">
+              <option value="" selected>None</option>
+              <option value="tr">Top right</option>
+              <option value="tl">Top left</option>
+              <option value="br">Bottom right</option>
+              <option value="bl">Bottom left</option>
+            </select>
+            <button type="button" id="logoPick" class="small">Choose image...</button>
+            <span class="note small" id="logoName"></span>
+          </div>
+          <div class="opt" id="subsRow" hidden>
+            <span class="opt-label">Subtitles</span>
+            <select id="subsLang" aria-label="Subtitle language"><option value="">None</option></select>
+            <select id="subsMode" aria-label="Subtitle type">
+              <option value="file" selected>Separate .srt file</option>
+              <option value="burn">Burned into video</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="row name-row">
+        <input id="fileName" type="text" spellcheck="false" placeholder="File name" title="File name">
+        <label class="check-inline small" title="Remove emojis, hashtags, @handles and '...' from title"><input type="checkbox" id="cleanNames" checked> Clean</label>
+      </div>
+      <div class="row dl-row">
+        <button class="primary big" id="dlBtn" type="button">Download segment</button>
+        <button type="button" id="queueAdd" class="icon-btn big-icon" title="Add to queue (downloaded later)">＋</button>
+      </div>
+      <p class="est">Estimated size <b id="sizeEst">—</b></p>
+      <div id="progress" hidden>
+        <div class="bar indet" id="bar"><div></div></div>
+        <div class="row between">
+          <span class="status" id="status"></span>
+          <button type="button" id="cancelBtn" class="small">Cancel</button>
+        </div>
+        <div id="result" hidden>
+          <div class="done" id="doneText">✓ File saved</div>
+          <ul class="file-list" id="fileList"></ul>
+          <div class="row">
+            <button type="button" id="openFile">▶ Open</button>
+            <button type="button" id="reveal">📂 Show in folder</button>
+          </div>
+        </div>
+        <div id="dlErr" class="err" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="queuePanel" hidden>
+    <div class="row between">
+      <h2>Queue</h2>
+      <button type="button" id="queueClose" class="small">Close</button>
+    </div>
+    <p class="note">Downloads run one after another. Add a configured segment with the "＋" button next to "Download",
+      or paste multiple links below (one playlist link adds all its videos): each video will be downloaded entirely with current format settings.</p>
+    <textarea id="bulkLinks" rows="3" spellcheck="false" placeholder="One link per line..."></textarea>
+    <div class="row mt">
+      <button type="button" id="bulkAdd">➕ Add these links</button>
+      <span class="note small" id="bulkMsg"></span>
+    </div>
+    <ol id="queueList" class="queue-list"></ol>
+    <div class="row">
+      <button type="button" id="queueStart" class="primary">▶ Start queue</button>
+      <button type="button" id="queueStop" class="small" hidden>⏸ Stop after current download</button>
+      <button type="button" id="queueClear" class="small">Clear queue</button>
+    </div>
+  </section>
+
+  <section class="card" id="historyPanel" hidden>
+    <div class="row between">
+      <h2>History</h2>
+      <button type="button" id="historyClose" class="small">Close</button>
+    </div>
+    <p class="note">Your recent downloads. History is stored only on this PC.</p>
+    <ul id="historyList" class="history-list"></ul>
+    <button type="button" id="historyClear" class="small">Clear history</button>
+  </section>
+
+  <section class="card" id="aboutPanel" hidden>
+    <div class="row between">
+      <h2>VideoCut <span id="appVer"></span> — Licenses</h2>
+      <button type="button" id="aboutClose" class="small">Close</button>
+    </div>
+    <p class="note">VideoCut is free software: you can redistribute and modify it under the terms of the
+      <b>GNU General Public License (GPL), version 3 or later</b>.</p>
+    <p class="note mt">It is provided <b>without any warranty</b>, to the extent permitted by law.
+      The full license text is installed with the app (file <code>LICENSE.txt</code>).</p>
+    <p class="note mt">Included components: <b>yt-dlp</b> (Unlicense), <b>FFmpeg</b> (GPL v3), <b>Electron</b> (MIT).
+      Details and links to their source code: file <code>THIRD_PARTY_NOTICES.md</code>, installed with the app.</p>
+    <p class="note mt">Only download content you have the right to download, and respect site terms.</p>
+    <button type="button" id="openLicenses" class="small mt">📂 Open licenses folder</button>
+  </section>
+
+  <footer>
+    <div class="row between">
+      <span class="folder" title="Folder where files are saved">📁 <a href="#" id="folderLink"></a> · <a href="#" id="changeFolder">change</a></span>
+      <span class="foot-icons">
+        <a href="#" id="historyLink" title="History">🕘</a>
+        <a href="#" id="queueLink" title="Queue">📋<span id="queueBadge"></span></a>
+        <a href="#" id="loginLink" title="Site connections">🔑</a>
+        <span class="more">
+          <a href="#" id="moreLink" title="More">⋯</a>
+          <div class="menu" id="moreMenu" hidden>
+            <div class="menu-info">yt-dlp <span id="ytVer">…</span></div>
+            <a href="#" id="updateLink">Update yt-dlp</a>
+            <a href="#" id="termsLink">Terms of use</a>
+            <a href="#" id="aboutLink">Licenses</a>
+          </div>
+        </span>
+      </span>
+    </div>
+  </footer>
+</main>
+<div class="drop-hint" id="dropHint" hidden><div>🔗 Drop link here</div></div>
+</body>
+</html>
