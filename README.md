@@ -48,4 +48,4 @@ Only download videos you have the right to download, and follow the terms of ser
 
 ## License
 
-No license has been chosen yet.
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
